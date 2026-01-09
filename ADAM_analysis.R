@@ -1,7 +1,6 @@
 ## ---- summarize each setting using simple vectors ----
 setwd("/home/remote/Connie/Results")
-path = "/home/remote/Connie" ### With the datasets
-path = "G:\\My Drive\\PhD UHasselt Connie.zip (Unzipped Files)\\Adaptive test\\ADATEST\\R code\\Data\\MIDASim\\Sim_datasets\\Dietswap2_list"
+path = "/home/remote/Connie/datasets" ### With the datasets
 files <- list.files(path=path, pattern = "\\.RData$", full.names = TRUE) 
 for(file in files) {load(file)} 
 settings_list <- c( 
@@ -11,15 +10,15 @@ settings_list <- c(
   "Setting5_n50_b5_rnt13", "Setting6_n200_b5_rnt13", 
   "Setting7_n50_b1.5_rnt26", "Setting8_n200_b1.5_rnt26", 
   "Setting9_n50_b3_rnt26", "Setting10_n200_b3_rnt26", 
-  "Setting11_n50_b5_rnt26", "Setting12_n200_b5_rnt26"#,
+  "Setting11_n50_b5_rnt26", "Setting12_n200_b5_rnt26",
   
   ## IBD 
- # "Setting1_n50_b1.5_rnt61", "Setting2_n200_b1.5_rnt61", 
- # "Setting3_n50_b3_rnt61", "Setting4_n200_b3_rnt61", 
- # "Setting5_n50_b5_rnt61", "Setting6_n200_b5_rnt61", 
- # "Setting7_n50_b1.5_rnt123", "Setting8_n200_b1.5_rnt123", 
- # "Setting9_n50_b3_rnt123", "Setting10_n200_b3_rnt123", 
- # "Setting11_n50_b5_rnt123", "Setting12_n200_b5_rnt123" 
+  "Setting1_n50_b1.5_rnt61", "Setting2_n200_b1.5_rnt61", 
+  "Setting3_n50_b3_rnt61", "Setting4_n200_b3_rnt61", 
+  "Setting5_n50_b5_rnt61", "Setting6_n200_b5_rnt61", 
+  "Setting7_n50_b1.5_rnt123", "Setting8_n200_b1.5_rnt123", 
+  "Setting9_n50_b3_rnt123", "Setting10_n200_b3_rnt123", 
+  "Setting11_n50_b5_rnt123", "Setting12_n200_b5_rnt123" 
 ) 
 
 datasets_per_setting <- list( 
@@ -35,21 +34,21 @@ datasets_per_setting <- list(
   Setting9_n50_b3_rnt26=Setting9_n50_b3_rnt26, 
   Setting10_n200_b3_rnt26=Setting10_n200_b3_rnt26, 
   Setting11_n50_b5_rnt26=Setting11_n50_b5_rnt26, 
-  Setting12_n200_b5_rnt26=Setting12_n200_b5_rnt26#,
+  Setting12_n200_b5_rnt26=Setting12_n200_b5_rnt26,
 #  
 #  ## IBD 
-#  Setting1_n50_b1.5_rnt61=Setting1_n50_b1.5_rnt61, 
-#  Setting2_n200_b1.5_rnt61 =Setting2_n200_b1.5_rnt61, 
-#  Setting3_n50_b3_rnt61=Setting3_n50_b3_rnt61, 
-#  Setting4_n200_b3_rnt61=Setting4_n200_b3_rnt61, 
-#  Setting5_n50_b5_rnt61=Setting5_n50_b5_rnt61, 
-#  Setting6_n200_b5_rnt61=Setting6_n200_b5_rnt61, 
-#  Setting7_n50_b1.5_rnt123=Setting7_n50_b1.5_rnt123, 
-#  Setting8_n200_b1.5_rnt123=Setting8_n200_b1.5_rnt123, 
-#  Setting9_n50_b3_rnt123=Setting9_n50_b3_rnt123, 
-#  Setting10_n200_b3_rnt123=Setting10_n200_b3_rnt123, 
-#  Setting11_n50_b5_rnt123=Setting11_n50_b5_rnt123, 
-#  Setting12_n200_b5_rnt123=Setting12_n200_b5_rnt123 
+  Setting1_n50_b1.5_rnt61=Setting1_n50_b1.5_rnt61, 
+  Setting2_n200_b1.5_rnt61 =Setting2_n200_b1.5_rnt61, 
+  Setting3_n50_b3_rnt61=Setting3_n50_b3_rnt61, 
+  Setting4_n200_b3_rnt61=Setting4_n200_b3_rnt61, 
+  Setting5_n50_b5_rnt61=Setting5_n50_b5_rnt61, 
+  Setting6_n200_b5_rnt61=Setting6_n200_b5_rnt61, 
+  Setting7_n50_b1.5_rnt123=Setting7_n50_b1.5_rnt123, 
+  Setting8_n200_b1.5_rnt123=Setting8_n200_b1.5_rnt123, 
+  Setting9_n50_b3_rnt123=Setting9_n50_b3_rnt123, 
+  Setting10_n200_b3_rnt123=Setting10_n200_b3_rnt123, 
+  Setting11_n50_b5_rnt123=Setting11_n50_b5_rnt123, 
+  Setting12_n200_b5_rnt123=Setting12_n200_b5_rnt123 
 ) 
 
 # Function to extract setting info from the name 
@@ -68,7 +67,6 @@ extract_setting_info <- function(setting_name) {
 # Initialize list to store full simulation outputs (sim_res) for every dataset 
 res_comp <- list() 
 final_summary <- list() 
-#set.seed(19)
 
 system.time(
 for (setting_name in settings_list) {
@@ -109,26 +107,15 @@ for (setting_name in settings_list) {
   
   message("Done: ", setting_name)
   ADAM_comp <- do.call(rbind, final_summary)
-  write.csv(ADAM_comp, file = paste0("ADAM_Dietswap_IBD_comp2", setting_name, ".csv"),
+  write.csv(ADAM_comp, file = paste0("ADAM_Dietswap_IBD_comp", setting_name, ".csv"),
             row.names = FALSE)
-  save(comp_res, file = paste0("ADAM_Dietswap_IBD_compres2", setting_name,".RData"))
+  save(comp_res, file = paste0("ADAM_Dietswap_IBD_compres", setting_name,".RData"))
   print(setting_name)
 })
 
 final_summary_df <- do.call(rbind, final_summary)
 View(final_summary_df)
 
+ADAM_Dietswap_IBD_comp = combined_results
+write.csv(ADAM_Dietswap_IBD_comp, file = "ADAM_Dietswap_IBD_comp.csv", row.names = FALSE)
 
-combined_results <- do.call(rbind, eval_list)
-combined_results <- as.data.frame(combined_results)
-combined_results$FDR[is.na(combined_results$FDR)] <- 0
-
-# Turn each list-column into a numeric vector
-combined_results$Type_1_error <- unlist(combined_results$Type_1_error)
-combined_results$Power <- unlist(combined_results$Sensitivity)
-combined_results$Specificity <- unlist(combined_results$FDR)
-combined_results$Sensitivity <- unlist(combined_results$Sensitivity)
-combined_results$FDR <- unlist(combined_results$FDR)
-colMeans(combined_results)
-ADAM_Dietswap_comp1 = combined_results
-write.csv(ADAM_Dietswap_comp1, file = "ADAM_Dietswap_comp1.csv", row.names = FALSE)
