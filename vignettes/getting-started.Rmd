@@ -1,0 +1,148 @@
+---
+title: "Getting started with ADAM"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ADAM}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
+```
+
+## Overview
+
+The **ADAM** (Adaptive Differential Abundance Method) package selects the
+best-performing differential-abundance test for your dataset automatically,
+using a bootstrap-based evaluation on labelled pseudo-taxa.
+
+## Installation
+
+```{r install}
+# Install dependencies first (Bioconductor)
+if (!requireNamespace("BiocManager", quietly = TRUE))
+  install.packages("BiocManager")
+
+BiocManager::install(c("phyloseq", "microbiome", "ALDEx2",
+                       "ANCOMBC", "DESeq2", "GUniFrac", "ADAPT"))
+
+# Install ADAM from source
+devtools::install_local("path/to/ADAM")
+```
+
+## Quick start
+
+```{r quickstart}
+library(ADAM)
+library(phyloseq)
+
+# 'my_ps' must be a phyloseq object with a 'group' variable in sample_data
+# where 'group' takes exactly two values (e.g. 0 and 1, or "control"/"case").
+
+result <- ADAM_main(
+  ps      = my_ps,
+  norm    = "TSS",   # normalisation: "TSS" or "CLR"
+  alpha   = 0.05,    # significance threshold
+  B       = 100,     # bootstrap replicates (use >= 100 in practice)
+  prop_DA = 0.20,    # assumed proportion of DA taxa
+  fdr_cap = 0.10,    # maximum acceptable FDR for a method to be selected
+  seed    = 42       # for reproducibility
+)
+
+# Which method was selected?
+result$best_method
+
+# Bootstrap performance summary
+result$training_summary
+
+# Final differential-abundance results
+head(result$test_result)
+```
+
+## Output
+
+`ADAM_main()` returns a list with:
+
+| Element | Description |
+|---|---|
+| `original_data` | Trimmed original `phyloseq` object |
+| `pseudo_data` | Pseudo-taxa `phyloseq` object |
+| `training_data` | Labelled training `phyloseq` object |
+| `best_method` | Name of the selected method |
+| `training_summary` | Average Type I error / Sensitivity / FDR per method |
+| `test_result` | Taxonomy + p-values / adjusted p-values for each taxon |
+
+## Using individual methods
+
+You can also call any candidate method directly:
+
+```{r individual}
+res_wilcox <- WilcoxTest_TSS(my_ps)
+res_deseq  <- deseq2_method(my_ps)
+res_aldex  <- aldex_method(my_ps)   # returns a list; use $ALDEx2_w
+res_ancom  <- ancombc2_method(my_ps)
+```
+
+Each function returns a `data.frame` with at least `pval`, `adjP`, and (where
+applicable) `stat`.
+
+## Evaluating results against ground truth
+
+If you have ground-truth DA labels (e.g. in a simulation study), use `eval()`:
+
+```{r eval}
+perf <- eval(
+  alpha = 0.05,
+  pval  = result$test_result$adjP,
+  isDA  = result$test_result$isDA   # "TRUE" / "FALSE" character column
+)
+perf
+```
+
+## Adding your own methods
+
+ADAM uses a **method registry** — a named list of functions. The default panel
+is returned by `adam_default_methods()`. A valid method is any function that
+takes a `phyloseq` object and returns a `data.frame` with row names equal to
+taxon IDs and a numeric `adjP` column.
+
+```{r custom}
+# Define a custom method
+kruskal_method <- function(data) {
+  counts <- as(phyloseq::otu_table(data), "matrix")
+  if (!phyloseq::taxa_are_rows(data)) counts <- t(counts)
+  grp <- phyloseq::sample_data(data)$group
+  pv  <- apply(counts, 1, function(x) stats::kruskal.test(x, grp)$p.value)
+  data.frame(pval = pv, adjP = stats::p.adjust(pv, "BH"),
+             row.names = rownames(counts))
+}
+
+# Add it to the default panel (or build a panel from scratch)
+methods <- c(adam_default_methods(), list(Kruskal = kruskal_method))
+
+result <- ADAM_main(my_ps, methods = methods, seed = 42)
+```
+
+## Speeding things up
+
+The bootstrap loop is embarrassingly parallel — each replicate is independent.
+Set `ncores` to use multiple CPUs (via `parallel::mclapply`):
+
+```{r parallel}
+result <- ADAM_main(my_ps, B = 200, ncores = 4, seed = 42)
+```
+
+On Windows, `mclapply` runs sequentially; for true parallelism there consider
+wrapping the call in a `future`/`future.apply` backend. For reproducibility
+under parallelism, supply `seed` and keep `ncores` fixed across runs.
+
+## Controlling the FDR cap
+
+The `fdr_cap` argument (default `0.10`) is the maximum average FDR a method may
+have in the bootstrap evaluation while still being eligible for selection.
+Lower it to be stricter:
+
+```{r fdrcap}
+result_strict <- ADAM_main(my_ps, fdr_cap = 0.05, seed = 42)
+```

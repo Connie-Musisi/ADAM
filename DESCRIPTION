@@ -1,0 +1,59 @@
+Package: ADAM2
+Title: An Adaptive Framework for Selecting Differential Abundance 
+Methods in Microbiome Studies
+Version: 0.1.0
+Authors@R: 
+    c(person("Connie", "Musisi",
+    email = "connie.musisi@uhasselt.be",
+    role = c("aut", "cre")),
+    person("Leyla", "Kodalci",
+    email = "leyla.kodalci@uhasselt.be", 
+    role = "aut"),
+    person("Olivier", "Thas", 
+    email = "olivier.thas@uhasselt.be", 
+    role = "aut"))
+Description: ADAM2 implements an adaptive method-selection framework for
+two-group differential abundance (DA) analysis of microbiome data. 
+Rather than committing to a single DA method a priori, ADAM2 uses the 
+observed data to select a method from a prespecified candidate pool 
+(ALDEx2, ANCOM-BC2, DESeq2, ZicoSeq, ADAPT, and Wilcoxon-Mann-Whitney
+test) while controlling the false discovery rate at a nominal level.
+It pairs taxon read counts from one of the two groups to build 
+internally generated test datasets in which the DA status of the 
+resulting pseudo-taxa is known, using a weighted sampling procedure 
+that mimics the characteristics of the original dataset. Each candidate
+method is then applied to permuted and bootstrapped replicates of these
+test datasets, and their FDR and sensitivity are estimated. Among the 
+methods that control the FDR, the one with the highest sensitivity is 
+selected and applied to the original data. Because method selection 
+uses only one group, which carries no information about between-group
+differential abundance, no additional p-value adjustment is required
+beyond the conventional correction used by the selected method.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends:
+    R (>= 4.1.0)
+Imports:
+    phyloseq,
+    microbiome,
+    ALDEx2,
+    ANCOMBC,
+    DESeq2,
+    GUniFrac,
+    ADAPT,
+    signtrans,
+    stats,
+    parallel
+Suggests:
+    MicrobiomeStat,
+    camp,
+    ADATEST,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://github.com/yourusername/ADAM
+BugReports: https://github.com/yourusername/ADAM/issues
